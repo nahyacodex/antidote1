@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SÉQUENCE DE SYNTHÈSE DE L'ANTIDOTE — LABORATOIRE HHL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(rgba(220, 210, 180, 0.95), rgba(200, 190, 160, 0.95)),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23e8dcc0" width="100" height="100"/><path d="M0 0 L100 100 M100 0 L0 100" stroke="%23d4c4a8" stroke-width="0.5" opacity="0.3"/></svg>');
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: rgba(240, 235, 220, 0.95);
+            border: 3px solid #5a4a3a;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.1);
+            max-width: 650px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            animation: fadeIn 1s ease-in;
+            border-radius: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Tampons "CONFIDENTIEL" */
+        .stamp {
+            position: absolute;
+            color: rgba(180, 20, 20, 0.25);
+            font-weight: bold;
+            font-size: 22px;
+            transform: rotate(-15deg);
+            border: 3px solid rgba(180, 20, 20, 0.25);
+            padding: 8px 18px;
+            letter-spacing: 3px;
+            pointer-events: none;
+        }
+
+        .stamp.top-right {
+            top: 15px;
+            right: 15px;
+        }
+
+        .stamp.bottom-left {
+            bottom: 15px;
+            left: 15px;
+            transform: rotate(8deg);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #8a7a6a;
+            padding-bottom: 15px;
+        }
+
+        .logo h1 {
+            font-size: 17px;
+            letter-spacing: 2px;
+            color: #3a3a3a;
+            margin-bottom: 5px;
+        }
+
+        .logo h2 {
+            font-size: 12px;
+            color: #6a5a4a;
+            letter-spacing: 4px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 20px;
+            color: #2a2a2a;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            text-decoration: underline;
+        }
+
+        /* Timer */
+        .timer-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: rgba(255, 240, 220, 0.8);
+            border: 2px solid #8a7a6a;
+            border-radius: 3px;
+        }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2a2a2a;
+            letter-spacing: 2px;
+        }
+
+        .timer.warning {
+            color: #b41414;
+            animation: pulse-timer 1s infinite;
+        }
+
+        @keyframes pulse-timer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .attempts-display {
+            font-size: 14px;
+            color: #5a4a3a;
+            font-weight: bold;
+        }
+
+        .attempts-display .count {
+            color: #b41414;
+            font-size: 18px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #3a3a3a;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .elements-container {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .element-input {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .element-input label {
+            font-size: 11px;
+            margin-bottom: 5px;
+            color: #5a4a4a;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #8a7a6a;
+            background: rgba(255, 255, 255, 0.9);
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            color: #2a2a2a;
+            transition: all 0.3s;
+            border-radius: 3px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #5a8a5a;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 10px rgba(90, 138, 90, 0.3);
+        }
+
+        input:disabled {
+            background: rgba(200, 200, 200, 0.5);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(145deg, #5a7a5a, #4a6a4a);
+            border: 3px solid #3a5a3a;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+        }
+
+        .button:hover:not(:disabled) {
+            background: linear-gradient(145deg, #6a8a6a, #5a7a5a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .button:disabled {
+            background: #8a8a8a;
+            border-color: #6a6a6a;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .analyzing {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(90, 122, 90, 0.1);
+            border: 2px dashed #5a7a5a;
+            color: #5a7a5a;
+            font-style: italic;
+            animation: blink 1s infinite;
+            border-radius: 3px;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.4; }
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 20px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            border: 3px solid;
+            display: none;
+            letter-spacing: 1px;
+            border-radius: 3px;
+        }
+
+        .message.success {
+            background: rgba(100, 180, 100, 0.3);
+            border-color: #4a8a4a;
+            color: #2a5a2a;
+            display: block;
+            animation: flash-success 0.5s ease-in-out;
+        }
+
+        @keyframes flash-success {
+            0%, 100% { background: rgba(100, 180, 100, 0.3); }
+            50% { background: rgba(150, 255, 150, 0.6); }
+        }
+
+        .message.error {
+            background: rgba(200, 50, 50, 0.3);
+            border-color: #b41414;
+            color: #8a0a0a;
+            display: block;
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Overlay d'échec final (full-screen) */
+        .failure-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            animation: blink-overlay 0.5s infinite;
+        }
+
+        @keyframes blink-overlay {
+            0%, 100% { background: rgba(0, 0, 0, 0.95); }
+            50% { background: rgba(139, 0, 0, 0.9); }
+        }
+
+        .failure-content {
+            text-align: center;
+            color: #ff6666;
+            padding: 40px;
+            border: 5px solid #b41414;
+            background: rgba(0, 0, 0, 0.9);
+            max-width: 90%;
+            border-radius: 5px;
+        }
+
+        .failure-content h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .failure-content p {
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            .title {
+                font-size: 16px;
+            }
+
+            .stamp {
+                font-size: 16px;
+                padding: 5px 10px;
+            }
+
+            .timer {
+                font-size: 20px;
+            }
+
+            .failure-content h1 {
+                font-size: 24px;
+            }
+
+            .failure-content p {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay d'échec final -->
+    <div class="failure-overlay" id="failureOverlay" role="alert" aria-live="assertive">
+        <div class="failure-content">
+            <h1>⚠️ ÉCHEC CRITIQUE ⚠️</h1>
+            <p>VOUS AVEZ ÉCHOUÉ</p>
+            <p>LE VIRUS S'EST PROPAGÉ</p>
+            <p style="margin-top: 20px; font-size: 14px;">PROTOCOLE TERMINÉ — AUCUNE RELANCE POSSIBLE</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Tampons -->
+        <div class="stamp top-right">CONFIDENTIEL</div>
+        <div class="stamp bottom-left">URGENT</div>
+
+        <!-- Logo -->
+        <div class="logo">
+            <h1>HEILANSTALT HEIDELBERG</h1>
+            <h2>LABORATORIUM SEKTION B</h2>
+        </div>
+
+        <!-- Titre -->
+        <div class="title">SÉQUENCE DE SYNTHÈSE DE L'ANTIDOTE</div>
+
+        <!-- Timer et tentatives -->
+        <div class="timer-container">
+            <div>
+                <div style="font-size: 11px; color: #5a4a4a; margin-bottom: 3px;">TEMPS RESTANT</div>
+                <div class="timer" id="timer" aria-live="polite">3:00</div>
+            </div>
+            <div class="attempts-display">
+                Tentatives : <span class="count" id="attemptsDisplay">2/2</span>
+            </div>
+        </div>
+
+        <!-- Champs de saisie -->
+        <div class="input-group">
+            <label>COMPOSITION CHIMIQUE REQUISE:</label>
+            <div class="elements-container">
+                <div class="element-input">
+                    <label>Élément 1</label>
+                    <input type="text" id="element1" maxlength="4" placeholder="Ex: Na" aria-label="Premier élément chimique">
+                </div>
+                <div class="element-input">
+                    <label>Élément 2</label>
+                    <input type="text" id="element2" maxlength="4" placeholder="Ex: Cl" aria-label="Deuxième élément chimique">
+                </div>
+                <div class="element-input">
+                    <label>Élément 3</label>
+                    <input type="text" id="element3" maxlength="4" placeholder="Ex: H2O" aria-label="Troisième élément chimique">
+                </div>
+            </div>
+        </div>
+
+        <!-- Bouton d'activation -->
+        <button class="button" id="activateBtn" onclick="checkAntidote()" aria-label="Activer l'antidote">
+            ⚗️ ACTIVER L'ANTIDOTE ⚗️
+        </button>
+
+        <!-- Message d'analyse -->
+        <div class="analyzing" id="analyzing" role="status" aria-live="polite">
+            ▸▸▸ ANALYSE EN COURS... VÉRIFICATION DES LIAISONS MOLÉCULAIRES ◂◂◂
+        </div>
+
+        <!-- Message de résultat -->
+        <div class="message" id="message" role="alert" aria-live="assertive"></div>
+    </div>
+
+    <script>
+        // ========================================
+        // CONFIGURATION DU JEU (À MODIFIER ICI)
+        // ========================================
+        
+        // Combinaison correcte (insensible à la casse, espaces ignorés)
+        const CORRECT_COMBINATION = ["Na", "Cl", "H2O"];
+        
+        // Durée du timer en secondes (180s = 3 minutes)
+        const TIMER_DURATION = 180;
+        
+        // Nombre maximum de tentatives
+        const MAX_ATTEMPTS = 2;
+        
+        // ========================================
+        // VARIABLES DU JEU
+        // ========================================
+        
+        let attemptsLeft = MAX_ATTEMPTS;
+        let timeLeft = TIMER_DURATION;
+        let gameOver = false;
+        let timerInterval = null;
+        
+        // ========================================
+        // FONCTIONS AUDIO (Web Audio API)
+        // ========================================
+        
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            if (type === 'success') {
+                // Son de succès (bip doux montant)
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+                oscillator.frequency.exponentialRampToValueAtTime(900, audioContext.currentTime + 0.3);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.6);
+                
+            } else if (type === 'error') {
+                // Bip d'erreur (bref et grave)
+                oscillator.frequency.value = 200;
+                oscillator.type = 'square';
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+                
+            } else if (type === 'alarm') {
+                // Alarme pour échec final (onde carrée modulée)
+                oscillator.type = 'square';
+                oscillator.frequency.value = 220;
+                gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                
+                // Modulation de fréquence pour effet alarme
+                for (let i = 0; i < 6; i++) {
+                    const time = audioContext.currentTime + i * 0.25;
+                    oscillator.frequency.setValueAtTime(i % 2 === 0 ? 220 : 280, time);
+                }
+                
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2.5);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 2.5);
+            }
+        }
+        
+        // ========================================
+        // TIMER
+        // ========================================
+        
+        function startTimer() {
+            const timerElement = document.getElementById('timer');
+            
+            timerInterval = setInterval(() => {
+                if (gameOver) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                
+                timeLeft--;
+                
+                // Affichage mm:ss
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Alerte visuelle si moins de 30 secondes
+                if (timeLeft <= 30 && timeLeft > 0) {
+                    timerElement.classList.add('warning');
+                }
+                
+                // Temps écoulé → échec
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    triggerFailure("TEMPS ÉCOULÉ");
+                }
+            }, 1000);
+        }
+        
+        // ========================================
+        // FONCTION PRINCIPALE DE VÉRIFICATION
+        // ========================================
+        
+        function checkAntidote() {
+            if (gameOver) return;
+            
+            // Récupération et normalisation des valeurs
+            const el1 = document.getElementById('element1').value.trim().toUpperCase();
+            const el2 = document.getElementById('element2').value.trim().toUpperCase();
+            const el3 = document.getElementById('element3').value.trim().toUpperCase();
+            
+            // Vérification que tous les champs sont remplis
+            if (!el1 || !el2 || !el3) {
+                showMessage("❌ ERREUR: Tous les champs doivent être remplis", 'error');
+                playSound('error');
+                return;
+            }
+            
+            // Désactivation temporaire du bouton
+            const btn = document.getElementById('activateBtn');
+            btn.disabled = true;
+            
+            // Affichage de l'analyse
+            document.getElementById('analyzing').style.display = 'block';
+            document.getElementById('message').style.display = 'none';
+            
+            // Simulation de l'analyse (1.5 secondes)
+            setTimeout(() => {
+                document.getElementById('analyzing').style.display = 'none';
+                
+                // Vérification de la combinaison
+                const isCorrect = 
+                    el1 === CORRECT_COMBINATION[0].toUpperCase() &&
+                    el2 === CORRECT_COMBINATION[1].toUpperCase() &&
+                    el3 === CORRECT_COMBINATION[2].toUpperCase();
+                
+                if (isCorrect) {
+                    // SUCCÈS
+                    clearInterval(timerInterval);
+                    gameOver = true;
+                    showMessage("✅ ANTIDOTE ACTIVÉ !<br>STABILITÉ 100% — NEUTRALISATION VIRALE COMPLÈTE", 'success');
+                    playSound('success');
+                    lockGame();
+                    
+                } else {
+                    // ÉCHEC
+                    attemptsLeft--;
+                    document.getElementById('attemptsDisplay').textContent = `${attemptsLeft}/2`;
+                    
+                    if (attemptsLeft > 0) {
+                        // Première erreur
+                        showMessage("❌ COMPOSITION INCORRECTE — RÉESSAYEZ", 'error');
+                        playSound('error');
+                        btn.disabled = false;
+                    } else {
+                        // Deuxième erreur → échec définitif
+                        triggerFailure("TENTATIVES ÉPUISÉES");
+                    }
+                }
+            }, 1500);
+        }
+        
+        // ========================================
+        // ÉCHEC FINAL (overlay full-screen)
+        // ========================================
+        
+        function triggerFailure(reason) {
+            clearInterval(timerInterval);
+            gameOver = true;
+            
+            // Affichage de l'overlay
+            const overlay = document.getElementById('failureOverlay');
+            overlay.style.display = 'flex';
+            
+            // Son d'alarme
+            playSound('alarm');
+            
+            // Verrouillage complet
+            lockGame();
+        }
+        
+        // ========================================
+        // VERROUILLAGE DU JEU
+        // ========================================
+        
+        function lockGame() {
+            document.getElementById('element1').disabled = true;
+            document.getElementById('element2').disabled = true;
+            document.getElementById('element3').disabled = true;
+            document.getElementById('activateBtn').disabled = true;
+        }
+        
+        // ========================================
+        // AFFICHAGE DES MESSAGES
+        // ========================================
+        
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = text;
+            msgDiv.className = 'message ' + type;
+            msgDiv.style.display = 'block';
+        }
+        
+        // ========================================
+        // INITIALISATION AU CHARGEMENT
+        // ========================================
+        
+        // Démarrage automatique du timer au chargement de la page
+        window.addEventListener('load', () => {
+            startTimer();
+        });
+        
+        // Validation avec la touche Entrée
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !gameOver && !document.getElementById('activateBtn').disabled) {
+                checkAntidote();
+            }
+        });
+        
+        // Focus automatique sur le premier champ
+        window.addEventListener('load', () => {
+            document.getElementById('element1').focus();
+        });
+    </script>
+</body>
+</html>
